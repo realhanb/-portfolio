@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ZHEN CHUNG — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Noto+Sans+TC:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f3f3f2;--paper:#fbfbfa;--ink:#141414;--dim:#8a8a88;--grey:#e2e2e0;
+  --line:1px solid rgba(20,20,20,.28);--pad:clamp(20px,3.4vw,52px);
+  --sans:'Inter','Noto Sans TC',sans-serif;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.7;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+body.editing{padding-bottom:76px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+input,textarea{font:inherit;color:inherit}
+.cap{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:400}
+.dim{color:var(--dim)}
+.page{min-height:100svh;display:flex;flex-direction:column}
+
+/* NAV */
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px var(--pad)}
+.top a{text-decoration:none}
+.top nav{display:flex;gap:28px}
+.top nav a{position:relative}
+.top nav a::after{content:'';position:absolute;left:0;bottom:-3px;height:1px;width:0;background:var(--ink);transition:width .3s}
+.top nav a:hover::after{width:100%}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:7fr 4fr;gap:clamp(24px,4vw,64px);padding:clamp(8px,2vw,24px) var(--pad) clamp(28px,3.6vw,48px);align-items:stretch}
+.hero-text{display:flex;flex-direction:column;justify-content:space-between;gap:26px}
+.hero h1{font-size:clamp(3rem,8.4vw,7.6rem);font-weight:200;line-height:1;letter-spacing:-.04em}
+.hero h1 span{display:block}
+.hero h1 .soft{color:var(--dim)}
+.hero-row{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(18px,3vw,44px);align-items:end}
+.hero-row p{font-size:.92rem;max-width:30em;white-space:pre-line}
+.hero-row .focus{display:flex;flex-wrap:wrap;gap:6px}
+.hero-row .focus span{border:var(--line);border-radius:999px;padding:1px 12px;font-size:.78rem}
+.hero-photo{position:relative;background:var(--grey);min-height:240px;overflow:hidden}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.hero-photo .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.photo-ctl{position:absolute;left:12px;bottom:12px;display:none;gap:6px;z-index:3}
+body.editing .photo-ctl{display:flex}
+
+/* INDEX */
+.index{margin-top:auto;border-top:var(--line)}
+.index-head{display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad) 14px}
+.arrows{display:flex;gap:6px}
+.arrows button{width:36px;height:36px;border:var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:.25s}
+.arrows button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.track{display:flex;gap:14px;overflow-x:auto;padding:0 var(--pad) 22px;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing}
+.panel{flex:0 0 clamp(240px,23vw,330px);height:clamp(250px,34vh,360px);position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px 20px;border:var(--line);background:var(--paper);overflow:hidden;outline:none;transition:background .35s,color .35s,border-color .35s}
+.panel:hover,.panel:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);pointer-events:none;-webkit-user-drag:none;transition:transform .8s,opacity .4s;opacity:.92}
+.panel:hover img.cv{transform:scale(1.03);opacity:.5}
+.panel.hascover{color:#fff}
+.panel.hascover::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 60%)}
+.panel>*:not(img){position:relative;z-index:2}
+.panel .n{font-size:.85rem;font-weight:300;letter-spacing:.1em}
+.panel .go{position:absolute!important;right:18px;top:16px;opacity:0;transform:translate(-4px,4px);transition:.3s;font-size:1rem}
+.panel:hover .go,.panel:focus-visible .go{opacity:1;transform:none}
+body.editing .panel .go{display:none}
+.panel .tt{display:flex;flex-direction:column;gap:4px}
+.panel .en{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:400}
+.panel .zh{font-size:1.15rem;font-weight:300;line-height:1.35}
+.panel .ds{font-size:.76rem;font-weight:300;opacity:.6;margin-top:2px}
+.panel.add{align-items:center;justify-content:center;border-style:dashed;color:var(--dim);cursor:pointer;display:none}
+body.editing .panel.add{display:flex}
+.panel.add:hover{color:var(--bg)}
+.ctl{position:absolute!important;right:10px;top:10px;display:none;gap:4px}
+body.editing .ctl{display:flex}
+.ctl button,.sbtn{width:28px;height:28px;border-radius:50%;border:1px solid currentColor;background:var(--paper);color:var(--ink);font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.ctl button:hover,.sbtn:hover{background:var(--ink);color:var(--bg)}
+.prog{height:1px;background:rgba(20,20,20,.16);margin:0 var(--pad);position:relative}
+.prog i{position:absolute;left:0;top:0;height:1px;width:20%;background:var(--ink)}
+.foot{display:flex;justify-content:space-between;padding:14px var(--pad) 18px;flex-wrap:wrap;gap:8px}
+.foot a{text-decoration:none}
+.foot a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* BUTTONS */
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:6px 16px;border-radius:999px;font-size:.78rem;letter-spacing:.06em;transition:.2s;white-space:nowrap}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:rgba(20,20,20,.4)}
+.btn.ghost:hover{background:var(--ink);color:var(--bg)}
+.btn.sm{padding:3px 12px;font-size:.72rem;background:var(--paper);color:var(--ink);border-color:rgba(20,20,20,.4)}
+.btn.sm:hover{background:var(--ink);color:var(--bg)}
+.btn.danger:hover{background:#7a1f1f;border-color:#7a1f1f;color:#fff}
+
+/* VIEWER */
+.viewer{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column}
+.viewer.open{display:flex;animation:fade .3s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.v-top{display:flex;justify-content:space-between;align-items:center;padding:20px var(--pad);border-bottom:var(--line);gap:16px}
+.v-top .close:hover{opacity:.5}
+.v-body{flex:1;min-height:0;display:grid;grid-template-columns:7fr 5fr}
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px;overflow-y:auto;padding:26px var(--pad);border-right:var(--line)}
+.stage iframe{width:min(420px,100%);height:780px;border:var(--line);background:#fff;flex:0 0 auto}
+.stage iframe.yt{width:min(760px,100%);height:auto;aspect-ratio:16/9;border:0}
+.stage img.work-img{max-width:min(760px,100%);height:auto;flex:0 0 auto}
+.fb{text-decoration:underline;text-underline-offset:3px;color:var(--dim);flex:0 0 auto}
+.fb:hover{color:var(--ink)}
+.empty{margin:auto;text-align:center;color:var(--dim);max-width:320px;font-size:.86rem}
+.empty b{display:block;font-weight:200;font-size:3.4rem;letter-spacing:-.03em;color:var(--ink);margin-bottom:6px;line-height:1.1}
+.info{display:flex;flex-direction:column;justify-content:space-between;padding:26px var(--pad);overflow-y:auto;gap:24px}
+.info h3{font-size:clamp(1.6rem,2.6vw,2.4rem);font-weight:200;line-height:1.25;letter-spacing:-.01em;margin:20px 0 10px}
+.info .role{display:inline-block;border:var(--line);border-radius:999px;padding:0 12px;font-size:.78rem}
+.info .note{margin-top:20px;font-size:.92rem;max-width:30em;white-space:pre-line}
+.info .open{display:inline-block;margin-top:24px;text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.info .open:hover{opacity:.55}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.count{font-size:.8rem;letter-spacing:.14em}
+.nav-row .arrows button{width:44px;height:44px;font-size:1rem}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.dots button{width:22px;height:2px;background:rgba(20,20,20,.16);padding:0;transition:.25s}
+.dots button.on{background:var(--ink)}
+
+/* WORK EDIT FORM */
+.ef{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.ef label{display:flex;flex-direction:column;gap:4px}
+.ef label>span,.mb label>span{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.ef input,.ef textarea,.mb input,.mb textarea{border:var(--line);background:var(--paper);padding:8px 10px;outline:none;border-radius:2px;width:100%}
+.ef input:focus,.ef textarea:focus,.mb input:focus,.mb textarea:focus{border-color:var(--ink)}
+.ef textarea{min-height:110px;resize:vertical}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumb{position:relative;width:66px;height:66px;background:var(--grey)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:.65rem;display:flex;align-items:center;justify-content:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:.74rem;color:var(--dim);line-height:1.6}
+
+/* TOOLBAR */
+.toolbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:none;gap:6px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:999px;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+body.tools .toolbar{display:flex}
+.toolbar .tag{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;padding:0 10px 0 8px;opacity:.7;white-space:nowrap}
+.toolbar button{color:var(--bg);font-size:.76rem;padding:5px 12px;border-radius:999px;border:1px solid rgba(243,243,242,.3);white-space:nowrap;transition:.2s}
+.toolbar button:hover{background:var(--bg);color:var(--ink)}
+.toolbar.min .hide-min{display:none}
+
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:300;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--bg);width:min(520px,100%);max-height:90vh;display:flex;flex-direction:column;border:var(--line)}
+.modal .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:var(--line)}
+.modal .mb{padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.modal .mb label{display:flex;flex-direction:column;gap:4px}
+.modal textarea{min-height:90px;resize:vertical}
+.modal .mf{padding:14px 20px;border-top:var(--line);display:flex;justify-content:flex-end;gap:8px}
+.imgf{display:flex;align-items:center;gap:12px}
+.imgf .pv{width:72px;height:72px;background:var(--grey);flex:0 0 auto;overflow:hidden}
+.imgf .pv img{width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:999px;font-size:.8rem;z-index:400}
+.help p{margin-bottom:10px;font-size:.88rem}
+.help ol{padding-left:1.2em;font-size:.88rem}
+.help li{margin-bottom:6px}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .hero-photo{order:-1;height:28vh;min-height:0}
+  .hero-row{grid-template-columns:1fr;gap:14px}
+  .top nav{gap:18px}
+  .panel{flex-basis:72vw;height:44vh}
+  .arrows.idx{display:none}
+  .v-body{display:block;overflow-y:auto}
+  .stage{border-right:0;border-bottom:var(--line);padding:20px var(--pad)}
+  .stage iframe{height:640px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <a href="#" class="cap" id="siteName"></a>
+    <nav class="cap">
+      <a href="#index">Index</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- 橫幅：文字＋照片 -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1 id="heroName"></h1>
+      <div class="hero-row">
+        <p id="heroAbout"></p>
+        <div class="focus" id="heroFocus"></div>
+      </div>
+    </div>
+    <div class="hero-photo" id="heroPhoto"></div>
+  </section>
+
+  <!-- 專區橫向滑動 -->
+  <section class="index" id="index">
+    <div class="index-head">
+      <span class="cap">Index <span class="dim">— 拖曳或滑動</span></span>
+      <div class="arrows idx">
+        <button id="prevBtn" aria-label="Previous">←</button>
+        <button id="nextBtn" aria-label="Next">→</button>
+      </div>
+    </div>
+    <div class="track" id="track"></div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="foot cap" id="contact">
+      <span class="dim" id="footL"></span>
+      <span><a id="mail"></a> &nbsp;·&nbsp; <a id="ig" target="_blank" rel="noopener"></a></span>
+    </div>
+  </section>
+</div>
+
+<!-- 專區內頁 -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true">
+  <div class="v-top">
+    <span class="cap" id="vTitle"></span>
+    <button class="close cap" id="vClose">Close ✕</button>
+  </div>
+  <div class="v-body">
+    <div class="stage" id="stage"></div>
+    <div class="info" id="info"></div>
+  </div>
+</div>
+
+<!-- 編輯工具列（網址後面加 ?edit 才會出現） -->
+<div class="toolbar" id="toolbar">
+  <span class="tag">Edit</span>
+  <button id="tbSettings">網站設定</button>
+  <button id="tbPreview">預覽</button>
+  <button id="tbExport">匯出</button>
+  <button id="tbImport">匯入</button>
+  <button id="tbHelp">說明</button>
+  <button id="tbReset">還原</button>
+</div>
+
+<script>
+/* =========================================================
+   預設內容（第一次打開、還沒編輯過時顯示）
+   之後的編輯都用網頁上的按鈕做：網址後面加 ?edit 就會出現工具列
+   ========================================================= */
+const uid = () => Math.random().toString(36).slice(2,9);
+const W = (title, role="", note="") => ({id:uid(), title, role, note, url:"", images:[]});
+
+const DEFAULT = {
+  savedAt: 0,
+  site: {
+    name: "ZHEN CHUNG",
+    nameLine1: "Zhen",
+    nameLine2: "Chung",
+    about: "這裡寫一小段自我介紹：你是誰、在做什麼、擅長什麼。以版面與故事，讓品牌被好好看見。",
+    focus: ["社群視覺","內容企劃","影片創意","品牌活動"],
+    photo: "",
+    email: "your@email.com",
+    igLabel: "Instagram",
+    igUrl: "https://www.instagram.com/"
+  },
+  sections: [
+    { id:uid(), en:"VISUAL DESIGN", zh:"視覺設計與編排", desc:"社群貼文、品牌素材、版面設計", cover:"",
+      works:[W("作品標題 01","Layout Design","在這裡寫這個作品的背景、做法與成果。"),W("作品標題 02","Layout Design"),W("作品標題 03","Brand Material")] },
+    { id:uid(), en:"STORYTELLING CONTENT", zh:"故事性內容企劃", desc:"商品故事、社群主題、內容包裝", cover:"",
+      works:[W("作品標題 01","Content Planning"),W("作品標題 02","Content Planning"),W("作品標題 03","Product Story")] },
+    { id:uid(), en:"VIDEO CREATIVE", zh:"影片企劃與影像創作", desc:"影片腳本、分鏡、AI 影片", cover:"",
+      works:[W("作品標題 01","Script / Storyboard"),W("作品標題 02","AI Video"),W("作品標題 03","Creative Video")] },
+    { id:uid(), en:"CAMPAIGN EXPERIENCE", zh:"品牌活動與體驗企劃", desc:"聯名企劃、活動宣傳、消費者體驗", cover:"",
+      works:[W("作品標題 01","Collaboration"),W("作品標題 02","Campaign"),W("作品標題 03","Consumer Experience")] },
+    { id:uid(), en:"PERSONAL EDITORIAL", zh:"個人風格與生活創作", desc:"穿搭、攝影、社群與個人創作", cover:"",
+      works:[W("作品標題 01","Styling"),W("作品標題 02","Photography"),W("作品標題 03","Personal Creation")] }
+  ]
+};
+
+const DATA_FILE = "portfolio-data.json";
+// 以下任一情況會顯示編輯工具列：網址有 ?edit、網址有 #edit、直接用電腦開啟檔案（非網站）
+const CAN_EDIT = new URLSearchParams(location.search).has('edit')
+  || location.hash === '#edit'
+  || !/^https?:$/.test(location.protocol);
+let S = null;            // 目前資料
+let editing = false;     // 目前是否為編輯狀態
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+
+/* ---------- 儲存（IndexedDB，容量比 localStorage 大） ---------- */
+const store = {
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('portfolio-v5',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
+  async get(){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}catch(e){return null;}},
+  async put(v){try{const db=await this.open();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'state');t.oncomplete=res;t.onerror=()=>rej(t.error);});return true;}catch(e){return false;}},
+  async del(){try{const db=await this.open();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete('state');t.oncomplete=res;t.onerror=res;});}catch(e){}}
+};
+let saveTimer=null;
+function commit(){
+  S.savedAt=Date.now();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{ const ok=await store.put(S); if(!ok) toast('⚠ 無法儲存到瀏覽器，請記得按「匯出」備份'); },250);
+}
+function toast(msg,ms=2200){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>t.remove(),ms);
+}
+
+/* ---------- 圖片上傳＋壓縮 ---------- */
+function pickFiles(multiple){
+  return new Promise(resolve=>{
+    const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=!!multiple;
+    i.onchange=()=>resolve([...i.files]);
+    i.click();
+  });
+}
+function compress(file,max=1600){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const r=Math.min(1,max/Math.max(img.width,img.height));
+      const w=Math.round(img.width*r),h=Math.round(img.height*r);
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('無法讀取這張圖片'));};
+    img.src=url;
+  });
+}
+async function pickImages(multiple){
+  const files=await pickFiles(multiple);
+  const out=[];
+  for(const f of files){ try{ out.push(await compress(f)); }catch(e){ toast('有一張圖片無法讀取（格式不支援）'); } }
+  return out;
+}
+
+/* ---------- 通用表單視窗 ---------- */
+function formModal(title,fields,values,onSave){
+  const vals={...values};
+  const wrap=document.createElement('div');wrap.className='modal';
+  wrap.innerHTML=`<div class="box">
+    <div class="mh cap"><span>${esc(title)}</span><button class="x" aria-label="close">✕</button></div>
+    <div class="mb">${fields.map(f=>{
+      if(f.type==='image') return `<div><span class="cap dim" style="display:block;margin-bottom:6px">${esc(f.label)}</span>
+        <div class="imgf" data-img="${f.name}"><div class="pv"></div>
+        <div class="row"><button type="button" class="btn sm" data-up>上傳照片</button><button type="button" class="btn sm" data-rm>移除</button></div></div></div>`;
+      if(f.type==='textarea') return `<label><span>${esc(f.label)}</span><textarea name="${f.name}"></textarea></label>`;
+      return `<label><span>${esc(f.label)}</span><input name="${f.name}" type="text" placeholder="${esc(f.ph||'')}"></label>`;
+    }).join('')}</div>
+    <div class="mf"><button class="btn ghost" data-cancel>取消</button><button class="btn" data-ok>儲存</button></div></div>`;
+  document.body.appendChild(wrap);
+  fields.forEach(f=>{
+    if(f.type==='image'){
+      const box=wrap.querySelector(`[data-img="${f.name}"]`);
+      const pv=box.querySelector('.pv');
+      const paint=()=>{pv.innerHTML=vals[f.name]?`<img src="${esc(vals[f.name])}" alt="">`:'';};
+      paint();
+      box.querySelector('[data-up]').onclick=async()=>{const [d]=await pickImages(false);if(d){vals[f.name]=d;paint();}};
+      box.querySelector('[data-rm]').onclick=()=>{vals[f.name]='';paint();};
+    }else{
+      wrap.querySelector(`[name="${f.name}"]`).value=vals[f.name]??'';
+    }
+  });
+  const close=()=>{wrap.remove();document.removeEventListener('keydown',onKey,true);};
+  const onKey=e=>{if(e.key==='Escape'){e.stopPropagation();close();}};
+  document.addEventListener('keydown',onKey,true);
+  wrap.querySelector('.x').onclick=close;
+  wrap.querySelector('[data-cancel]').onclick=close;
+  wrap.addEventListener('mousedown',e=>{if(e.target===wrap)close();});
+  wrap.querySelector('[data-ok]').onclick=()=>{
+    fields.forEach(f=>{ if(f.type!=='image') vals[f.name]=wrap.querySelector(`[name="${f.name}"]`).value; });
+    onSave(vals);close();
+  };
+  const first=wrap.querySelector('input,textarea'); if(first) first.focus();
+}
+
+/* ---------- 版面渲染 ---------- */
+function renderHero(){
+  const s=S.site;
+  document.title=s.name+" — Portfolio";
+  $('siteName').textContent=s.name;
+  $('heroName').innerHTML=`<span>${esc(s.nameLine1)}</span><span class="soft">${esc(s.nameLine2)}</span>`;
+  $('heroAbout').textContent=s.about;
+  $('heroFocus').innerHTML=(s.focus||[]).map(f=>`<span>${esc(f)}</span>`).join('');
+  $('heroPhoto').innerHTML=(s.photo?`<img src="${esc(s.photo)}" alt="${esc(s.name)}">`:`<div class="ph cap">Your Photo</div>`)+
+    `<div class="photo-ctl"><button class="btn sm" data-a="photo">上傳照片</button>${s.photo?'<button class="btn sm" data-a="photo-rm">移除</button>':''}</div>`;
+  $('footL').textContent="© "+new Date().getFullYear()+" "+s.name;
+  $('mail').href="mailto:"+s.email;$('mail').textContent=s.email;
+  $('ig').href=s.igUrl;$('ig').textContent=s.igLabel;
+}
+
+const track=$('track');
+function renderTrack(){
+  const keep=track.scrollLeft;
+  track.innerHTML=S.sections.map((s,i)=>`
+    <div class="panel ${s.cover?'hascover':''}" tabindex="0" role="button" data-i="${i}" aria-label="${esc(s.en)}">
+      ${s.cover?`<img class="cv" src="${esc(s.cover)}" alt="" draggable="false">`:''}
+      <span class="n">${pad(i+1)}</span>
+      <span class="go">↗</span>
+      <div class="ctl">
+        <button data-a="s-edit" title="編輯">✎</button>
+        <button data-a="s-left" title="往左移">←</button>
+        <button data-a="s-right" title="往右移">→</button>
+        <button data-a="s-del" title="刪除">✕</button>
+      </div>
+      <div class="tt">
+        <span class="en">${esc(s.en)}</span>
+        <span class="zh">${esc(s.zh)}</span>
+        <span class="ds">${esc(s.desc)}</span>
+      </div>
+    </div>`).join('')+`<div class="panel add" data-a="s-add"><span class="cap">＋ 新增專區</span></div>`;
+  track.scrollLeft=keep;prog();
+}
+function renderAll(){renderHero();renderTrack();}
+
+/* ---------- 專區橫向滑動 ---------- */
+let down=false,sx=0,sl=0,moved=0;
+track.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse')return;
+  down=true;sx=e.clientX;sl=track.scrollLeft;moved=0;track.classList.add('drag');
+});
+window.addEventListener('pointermove',e=>{
+  if(!down)return;
+  const dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));track.scrollLeft=sl-dx;
+});
+window.addEventListener('pointerup',()=>{down=false;track.classList.remove('drag');});
+
+track.addEventListener('click',e=>{
+  if(moved>6){moved=0;return;}
+  const panel=e.target.closest('.panel'); if(!panel)return;
+  const a=e.target.closest('[data-a]');
+  if(a&&editing){ e.stopPropagation(); sectionAction(a.dataset.a,+panel.dataset.i); return; }
+  if(panel.classList.contains('add'))return;
+  openViewer(+panel.dataset.i);
+});
+track.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('panel')&&!e.target.classList.contains('add')){e.preventDefault();openViewer(+e.target.dataset.i);}
+});
+const step=()=>(track.querySelector('.panel')?.offsetWidth||300)+14;
+$('prevBtn').onclick=()=>track.scrollBy({left:-step(),behavior:'smooth'});
+$('nextBtn').onclick=()=>track.scrollBy({left:step(),behavior:'smooth'});
+const bar=$('progBar');
+function prog(){
+  const max=track.scrollWidth-track.clientWidth;
+  const vis=Math.min(1,track.clientWidth/track.scrollWidth);
+  bar.style.width=(vis*100)+'%';
+  bar.style.left=(max>0?(track.scrollLeft/max)*(100-vis*100):0)+'%';
+}
+track.addEventListener('scroll',prog,{passive:true});
+window.addEventListener('resize',prog);
+
+/* ---------- 專區編輯動作 ---------- */
+function sectionAction(a,i){
+  const arr=S.sections;
+  if(a==='s-add'){
+    arr.push({id:uid(),en:"NEW SECTION",zh:"新專區",desc:"在這裡寫專區說明",cover:"",works:[]});
+    commit();renderTrack();
+    track.scrollTo({left:track.scrollWidth,behavior:'smooth'});
+    return;
+  }
+  if(a==='s-left'&&i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];commit();renderTrack();}
+  if(a==='s-right'&&i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];commit();renderTrack();}
+  if(a==='s-del'){
+    if(confirm(`確定刪除「${arr[i].zh}」以及裡面的所有作品？`)){arr.splice(i,1);commit();renderTrack();}
+  }
+  if(a==='s-edit'){
+    const s=arr[i];
+    formModal(`編輯專區 ${pad(i+1)}`,[
+      {name:'en',label:'英文標題'},{name:'zh',label:'中文標題'},{name:'desc',label:'簡短說明'},{name:'cover',label:'封面照片（選填，會自動轉黑白）',type:'image'}
+    ],s,v=>{Object.assign(s,{en:v.en,zh:v.zh,desc:v.desc,cover:v.cover});commit();renderTrack();});
+  }
+}
+
+/* ---------- 橫幅照片／網站設定 ---------- */
+$('heroPhoto').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-a]');if(!a||!editing)return;
+  if(a.dataset.a==='photo'){const [d]=await pickImages(false);if(d){S.site.photo=d;commit();renderHero();}}
+  if(a.dataset.a==='photo-rm'){S.site.photo='';commit();renderHero();}
+});
+$('tbSettings').onclick=()=>{
+  const s=S.site;
+  formModal('網站設定',[
+    {name:'name',label:'左上角名稱'},
+    {name:'nameLine1',label:'橫幅大字 第一行'},
+    {name:'nameLine2',label:'橫幅大字 第二行（灰色）'},
+    {name:'about',label:'自我介紹',type:'textarea'},
+    {name:'focus',label:'專長標籤（用逗號分隔）'},
+    {name:'photo',label:'橫幅照片',type:'image'},
+    {name:'email',label:'聯絡信箱'},
+    {name:'igLabel',label:'社群連結名稱（例如 Instagram）'},
+    {name:'igUrl',label:'社群連結網址'}
+  ],{...s,focus:(s.focus||[]).join('，')},v=>{
+    Object.assign(s,{name:v.name,nameLine1:v.nameLine1,nameLine2:v.nameLine2,about:v.about,photo:v.photo,email:v.email,igLabel:v.igLabel,igUrl:v.igUrl,
+      focus:v.focus.split(/[,，、]/).map(x=>x.trim()).filter(Boolean)});
+    commit();renderHero();
+  });
+};
+
+/* ---------- 專區內頁（作品瀏覽＋編輯） ---------- */
+let sec=0,idx=0;
+const viewer=$('viewer');
+
+function embedHTML(url,title){
+  if(!url)return '';
+  let m=url.match(/instagram\.com\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
+  if(m){const t=m[1]==='reels'?'reel':m[1];
+    return `<iframe src="https://www.instagram.com/${t}/${m[2]}/embed/captioned/" loading="lazy" allowfullscreen scrolling="no" referrerpolicy="strict-origin-when-cross-origin" title="${esc(title)}"></iframe>`;}
+  m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/);
+  if(m)return `<iframe class="yt" src="https://www.youtube.com/embed/${m[1]}" allowfullscreen title="${esc(title)}"></iframe>`;
+  return '';
+}
+function renderStage(){
+  const s=S.sections[sec],w=s.works[idx];
+  if(!w){ $('stage').innerHTML=`<div class="empty"><b>${pad(sec+1)}</b>這個專區還沒有作品。${editing?'<br>按右側「＋ 新增作品」開始。':''}</div>`; return; }
+  const emb=embedHTML(w.url,w.title);
+  const imgs=(w.images||[]).map(src=>`<img class="work-img" src="${esc(src)}" alt="${esc(w.title)}" loading="lazy">`).join('');
+  const fb=(emb&&w.url)?`<a class="fb cap" href="${esc(w.url)}" target="_blank" rel="noopener">貼文沒有顯示？在 Instagram / 原站開啟 ↗</a>`:'';
+  let html=emb+fb+imgs;
+  if(!html){
+    const linkOnly=w.url?`<br><a href="${esc(w.url)}" target="_blank" rel="noopener" style="text-decoration:underline">開啟連結 ↗</a>`:'';
+    html=`<div class="empty"><b>${pad(idx+1)}</b>尚未加入貼文或照片。${editing?'<br>請在右側貼上 Instagram 網址，或上傳照片。':''}${linkOnly}</div>`;
+  }
+  $('stage').innerHTML=html;
+  $('stage').scrollTop=0;
+}
+function renderInfo(){
+  const s=S.sections[sec],w=s.works[idx];
+  const n=s.works.length;
+  const nav=`<div>
+    <div class="nav-row"><span class="count">${n?pad(idx+1)+' / '+pad(n):''}</span>
+      <div class="arrows"><button id="wPrev" aria-label="Previous work">←</button><button id="wNext" aria-label="Next work">→</button></div></div>
+    <div class="dots" id="dots">${s.works.map((_,i)=>`<button class="${i===idx?'on':''}" data-i="${i}" aria-label="Work ${i+1}"></button>`).join('')}</div></div>`;
+  let main='';
+  if(!editing){
+    main=w?`<div>
+      <span class="cap dim">${esc(s.zh)}</span>
+      <h3>${esc(w.title)}</h3>
+      ${w.role?`<span class="role">${esc(w.role)}</span>`:''}
+      ${w.note?`<p class="note">${esc(w.note)}</p>`:''}
+      ${w.url?`<a class="open cap" href="${esc(w.url)}" target="_blank" rel="noopener">Open original ↗</a>`:''}
+    </div>`:'<div></div>';
+  }else{
+    main=`<div>
+      <span class="cap dim">${esc(s.zh)} · 編輯中</span>
+      ${w?`<div class="ef">
+        <label><span>作品標題</span><input id="fTitle" value="${esc(w.title)}"></label>
+        <label><span>角色／類別（例如 Layout Design）</span><input id="fRole" value="${esc(w.role)}"></label>
+        <label><span>貼文連結（Instagram／YouTube，會自動嵌入）</span><input id="fUrl" value="${esc(w.url)}" placeholder="https://www.instagram.com/p/..."></label>
+        <label><span>說明文字</span><textarea id="fNote">${esc(w.note)}</textarea></label>
+        <div><span class="cap dim" style="display:block;margin-bottom:6px">照片</span>
+          <div class="thumbs">${(w.images||[]).map((src,i)=>`<div class="thumb"><img src="${esc(src)}" alt=""><button data-rm="${i}" title="移除">✕</button></div>`).join('')}</div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" id="fUp">上傳照片（可多選）</button></div></div>
+        <div class="row">
+          <button class="btn sm" id="wAdd">＋ 新增作品</button>
+          <button class="btn sm" id="wLeft">← 前移</button>
+          <button class="btn sm" id="wRight">後移 →</button>
+          <button class="btn sm danger" id="wDel">刪除此作品</button>
+        </div>
+        <p class="hint">Instagram 嵌入只支援公開帳號的貼文。連結與照片可以同時放。</p>
+      </div>`:`<div class="ef"><p class="hint">這個專區還沒有作品。</p><div class="row"><button class="btn sm" id="wAdd">＋ 新增作品</button></div></div>`}
+    </div>`;
+  }
+  $('info').innerHTML=main+nav;
+  bindInfo();
+}
+function bindInfo(){
+  const s=S.sections[sec],w=s.works[idx];
+  $('wPrev').onclick=()=>go(-1);$('wNext').onclick=()=>go(1);
+  $('dots').onclick=e=>{const b=e.target.closest('button');if(b){idx=+b.dataset.i;renderViewer();}};
+  if(!editing)return;
+  const add=$('wAdd');
+  if(add)add.onclick=()=>{s.works.push({id:uid(),title:'新作品',role:'',note:'',url:'',images:[]});idx=s.works.length-1;commit();renderViewer();};
+  if(!w)return;
+  const bind=(id,key)=>{$(id).addEventListener('input',e=>{w[key]=e.target.value;commit();});};
+  bind('fTitle','title');bind('fRole','role');bind('fNote','note');
+  $('fUrl').addEventListener('change',e=>{w.url=e.target.value.trim();commit();renderStage();});
+  $('fUp').onclick=async()=>{const ds=await pickImages(true);if(ds.length){w.images=(w.images||[]).concat(ds);commit();renderStage();renderInfo();}};
+  $('info').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{w.images.splice(+b.dataset.rm,1);commit();renderStage();renderInfo();});
+  $('wLeft').onclick=()=>{if(idx>0){[s.works[idx-1],s.works[idx]]=[s.works[idx],s.works[idx-1]];idx--;commit();renderViewer();}};
+  $('wRight').onclick=()=>{if(idx<s.works.length-1){[s.works[idx+1],s.works[idx]]=[s.works[idx],s.works[idx+1]];idx++;commit();renderViewer();}};
+  $('wDel').onclick=()=>{if(confirm(`確定刪除「${w.title}」？`)){s.works.splice(idx,1);idx=Math.max(0,Math.min(idx,s.works.length-1));commit();renderViewer();}};
+}
+function renderViewer(){
+  $('vTitle').textContent=pad(sec+1)+" — "+S.sections[sec].en;
+  renderStage();renderInfo();
+}
+function openViewer(i){sec=i;idx=0;viewer.classList.add('open');document.body.classList.add('lock');renderViewer();}
+function closeViewer(){viewer.classList.remove('open');document.body.classList.remove('lock');$('stage').innerHTML='';}
+function go(d){const n=S.sections[sec].works.length;if(!n)return;idx=(idx+d+n)%n;renderViewer();}
+$('vClose').onclick=closeViewer;
+document.addEventListener('keydown',e=>{
+  if(!viewer.classList.contains('open')||document.querySelector('.modal'))return;
+  if(e.key==='Escape'){closeViewer();return;}
+  if(['INPUT','TEXTAREA'].includes(e.target.tagName))return;
+  if(e.key==='ArrowLeft')go(-1);
+  if(e.key==='ArrowRight')go(1);
+});
+let tx=0;
+$('stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('stage').addEventListener('touchend',e=>{
+  if(e.target.tagName==='IFRAME')return;
+  const d=tx-e.changedTouches[0].clientX;if(Math.abs(d)>60)go(d>0?1:-1);
+},{passive:true});
+
+/* ---------- 編輯工具列：預覽／匯出／匯入／說明／還原 ---------- */
+function setEditing(on){
+  editing=on;document.body.classList.toggle('editing',on);
+  $('tbPreview').textContent=on?'預覽':'繼續編輯';
+  document.querySelectorAll('#toolbar .hide-min').forEach(b=>b.style.display=on?'':'none');
+  $('toolbar').querySelector('.tag').textContent=on?'Edit':'Preview';
+  if(viewer.classList.contains('open'))renderViewer();
+}
+$('tbPreview').onclick=()=>setEditing(!editing);
+['tbSettings','tbExport','tbImport','tbHelp','tbReset'].forEach(id=>$(id).classList.add('hide-min'));
+
+$('tbExport').onclick=()=>{
+  const json=JSON.stringify(S);
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DATA_FILE;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast(`已匯出 ${DATA_FILE}（${(blob.size/1048576).toFixed(1)} MB）`);
+};
+$('tbImport').onclick=()=>{
+  const i=document.createElement('input');i.type='file';i.accept='application/json,.json';
+  i.onchange=async()=>{
+    try{
+      const d=JSON.parse(await i.files[0].text());
+      if(!d||!Array.isArray(d.sections)||!d.site)throw 0;
+      S=d;commit();renderAll();toast('已匯入');
+    }catch(e){toast('檔案格式不正確');}
+  };
+  i.click();
+};
+$('tbReset').onclick=async()=>{
+  if(!confirm('確定要清除這個瀏覽器裡的所有編輯，回到網站目前發布的版本？\n（尚未匯出的修改會消失）'))return;
+  await store.del();location.reload();
+};
+$('tbHelp').onclick=()=>{
+  const wrap=document.createElement('div');wrap.className='modal';
+  wrap.innerHTML=`<div class="box"><div class="mh cap"><span>怎麼編輯與發布</span><button class="x">✕</button></div>
+  <div class="mb help">
+    <p><b>編輯</b></p>
+    <ol>
+      <li>橫幅照片、文字：左下「網站設定」。</li>
+      <li>專區卡片右上角：✎ 編輯文字／封面、← → 調整順序、✕ 刪除；最後一張虛線卡片可新增專區。</li>
+      <li>點進專區後，右側可以改標題、貼 Instagram／YouTube 連結、寫說明、上傳多張照片，也可以新增、刪除、調整作品順序。</li>
+      <li>按「預覽」可以看訪客看到的樣子。</li>
+    </ol>
+    <p style="margin-top:12px"><b>發布到 GitHub</b></p>
+    <ol>
+      <li>編輯完按「匯出」，會下載 <code>${DATA_FILE}</code>。</li>
+      <li>到 GitHub 的 repo，用 Add file → Upload files 上傳這個檔案（同名會覆蓋）。</li>
+      <li>等 1–2 分鐘，網站就更新了。<code>index.html</code> 不用動。</li>
+    </ol>
+    <p class="hint" style="margin-top:12px">編輯內容平常存在這個瀏覽器裡；換電腦或清除瀏覽資料前，請先「匯出」備份。照片會自動縮小壓縮，檔案太大時可以少放幾張。</p>
+  </div></div>`;
+  document.body.appendChild(wrap);
+  const close=()=>wrap.remove();
+  wrap.querySelector('.x').onclick=close;
+  wrap.addEventListener('mousedown',e=>{if(e.target===wrap)close();});
+};
+
+/* ---------- 啟動：載入資料 ---------- */
+(async function init(){
+  let remote=null;
+  try{
+    const r=await fetch(DATA_FILE+'?t='+Date.now(),{cache:'no-store'});
+    if(r.ok){const d=await r.json();if(d&&Array.isArray(d.sections)&&d.site)remote=d;}
+  }catch(e){}
+  const base=remote||DEFAULT;
+  let local=null;
+  local=await store.get();
+  // 本機編輯比已發布版本新才使用（訪客沒有本機資料，所以只會看到已發布版本）
+  S=(local&&local.savedAt>(base.savedAt||0))?local:JSON.parse(JSON.stringify(base));
+  renderAll();
+  if(CAN_EDIT){ document.body.classList.add('tools'); setEditing(true); }
+  // 備用開關：在頁面最下方的「© 名稱」連點 3 下，也會打開編輯工具列
+  let taps=0,tapT=null;
+  $('footL').addEventListener('click',()=>{
+    taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,700);
+    if(taps>=3){taps=0;document.body.classList.add('tools');setEditing(true);}
+  });
+})();
+</script>
+</body>
+</html>
